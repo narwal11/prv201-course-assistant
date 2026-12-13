@@ -21,7 +21,7 @@ CODE_FAILED_NOTE = ("The code could not be run successfully. Answer without the 
                     "the student the code could not be run.")
 
 DECLINE_BELOW_CUTOFF = ("Not covered: I couldn't find anything about this in the PRV201 course "
-                        "materials, so I won't guess. Try rephrasing, or ask Professor Lippizzi or a TA.")
+                        "materials, so I won't guess. Try rephrasing, or ask Professor Lipizzi or a TA.")
 
 LLM_UNAVAILABLE = ("Sorry, the assistant can't reach its language model right now. Please try again "
                    "in a minute.")
