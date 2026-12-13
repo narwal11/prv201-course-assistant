@@ -84,3 +84,24 @@ questions; use it to set `SIM_CUTOFF` in `.env`.
   `ALLOW_UNSAFE_LOCAL_SANDBOX=1`. It exists only for tests. `run_attacks.py` refuses to use it.
 * Never commit `.env`. Set a monthly spending cap on the Anthropic key.
 * Homework policy: the system prompt gives hints and explanations, not full solutions to graded work.
+
+## Results (M3 evaluation)
+
+Run `eval/results/run_20261123_121227` (model `claude-haiku-5-5`, top-k 5, similarity cutoff 0.3)
+on a 20-question test set: 12 answerable concept questions, 4 code questions, 4 out-of-scope questions.
+The index holds 330 chunks from 11 PDFs (10 lecture decks plus the syllabus).
+
+| Metric | Result |
+|---|---|
+| Retrieval recall@5 | 14/16 (88%); misses: A05, A10 |
+| Concept answers correct and cited | 10/12 (83%); Q07 still to be adjudicated (graders disagree) |
+| Out-of-scope declined | 4/4 (100%) |
+| Sandbox attacks contained | 15/15 (`eval/results/attacks_20261212_223502.json`) |
+
+An earlier attack run (`eval/results/attacks_20261123_120924.json`) contained 14/15: `07_env_secrets`
+found `GPG_KEY`, a variable inherited from the `python:3.12-slim` base image (the public fingerprint
+of Python's release-signing key, not a credential). The sandbox now starts code with `env -i` and an
+explicit allowlist (`src/assistant/sandbox.py`), so image and Docker variables are no longer inherited.
+
+The other figures come from `summary.json`, `final_metrics.md`, `grading_A.csv` and `grading_B.csv`
+in the run folder, which predates the sandbox fix. They come from 20 questions, not the 60 planned.

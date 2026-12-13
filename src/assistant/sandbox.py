@@ -4,7 +4,8 @@ DockerSandbox is the only back end allowed in normal use. Each call starts a
 fresh container that is destroyed afterwards (--rm) and has:
   no network, read-only root filesystem, non-root user (nobody), all Linux
   capabilities dropped, no privilege escalation, 512 MB memory (no swap),
-  1 CPU, 64 processes max, a 16 MB noexec /tmp, and a 10 s kill timer.
+  1 CPU, 64 processes max, a 16 MB noexec /tmp, a 10 s kill timer, and an empty
+  environment apart from a 4-variable allowlist (`env -i`).
 
 LocalSubprocessSandbox exists only so unit tests can run on machines without
 Docker. It is NOT a security boundary and refuses to start unless
@@ -33,6 +34,9 @@ def _trim(s: str, n: int) -> str:
 
 class DockerSandbox:
     STARTUP_GRACE_S = 5  # container start-up time on top of the code's own limit
+    # The only environment variables the sandboxed code receives.
+    ALLOWED_ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/tmp",
+                   "MPLCONFIGDIR": "/tmp", "MPLBACKEND": "Agg"}
 
     def __init__(self, image: str, timeout_s: int = 10, memory_mb: int = 512, max_output: int = 4000):
         self.image, self.timeout_s, self.memory_mb, self.max_output = image, timeout_s, memory_mb, max_output
@@ -47,9 +51,11 @@ class DockerSandbox:
             "--cpus", "1", "--pids-limit", "64",
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
             "--user", "65534:65534",
-            "-e", "HOME=/tmp", "-e", "MPLCONFIGDIR=/tmp", "-e", "MPLBACKEND=Agg",
             "-w", "/tmp",
             self.image,
+            # `env -i` discards everything the image config or Docker injected (GPG_KEY,
+            # PYTHON_*, HOSTNAME, ...); the code sees only this allowlist.
+            "env", "-i", *(f"{k}={v}" for k, v in self.ALLOWED_ENV.items()),
             # inner kill timer: counts only code time, not container start-up
             "timeout", "-s", "KILL", str(self.timeout_s), "python", "-I", "-",
         ]
