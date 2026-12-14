@@ -120,3 +120,24 @@ def test_looks_like_code():
     assert looks_like_code("Run the Lecture 6 k-NN example with k = 3")
     assert looks_like_code("what does np.mean([1,2]) return")
     assert not looks_like_code("What is the bias-variance trade-off?")
+
+
+def test_run_question_forces_tool_on_first_call_only(make_orch):
+    orch, llm, sbx = make_orch([tool("print(2 + 2)"), text("It prints 4 [S1].")])
+    orch.answer("Run the Lecture 6 k-NN example with k = 3")
+    assert [c["force_tool"] for c in llm.calls] == ["run_python", None]
+    assert sbx.codes == ["print(2 + 2)"]
+
+
+def test_concept_question_is_not_forced(make_orch):
+    orch, llm, _ = make_orch([text("Small k overfits [S1].")])
+    orch.answer(Q)
+    assert llm.calls[0]["force_tool"] is None
+
+
+def test_asks_to_run():
+    from assistant.orchestrator import asks_to_run
+    assert asks_to_run("Run the numpy example from the Python slides")
+    assert asks_to_run("Can you execute this snippet?")
+    assert not asks_to_run("What is the bias-variance trade-off?")
+    assert not asks_to_run("How do running averages work?")   # 'running' is not a request to run

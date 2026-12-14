@@ -45,7 +45,8 @@ class LLMError(RuntimeError):
 class LLM(Protocol):
     name: str
 
-    def complete(self, system: str, history: list[dict], tools: list[dict], allow_tools: bool) -> LLMReply: ...
+    def complete(self, system: str, history: list[dict], tools: list[dict], allow_tools: bool,
+                 force_tool: str | None = None) -> LLMReply: ...
 
 
 def _backoff(attempt: int) -> None:
@@ -90,14 +91,24 @@ class AnthropicLLM:
                 msgs.append({"role": "assistant", "content": blocks})
         return msgs
 
-    def complete(self, system: str, history: list[dict], tools: list[dict], allow_tools: bool) -> LLMReply:
+    @staticmethod
+    def tool_choice(allow_tools: bool, force_tool: str | None) -> dict:
+        """none = no new tool calls; tool = this call MUST use the named tool; auto = model decides."""
+        if not allow_tools:
+            return {"type": "none"}
+        if force_tool:
+            return {"type": "tool", "name": force_tool}
+        return {"type": "auto"}
+
+    def complete(self, system: str, history: list[dict], tools: list[dict], allow_tools: bool,
+                 force_tool: str | None = None) -> LLMReply:
         a = self._anthropic
         kwargs: dict[str, Any] = dict(model=self.model, max_tokens=self.max_tokens, system=system,
                                       messages=self.to_messages(history))
         if tools:
             # Tools stay declared (earlier tool_use blocks reference them); "none" blocks new calls.
             kwargs["tools"] = tools
-            kwargs["tool_choice"] = {"type": "auto"} if allow_tools else {"type": "none"}
+            kwargs["tool_choice"] = self.tool_choice(allow_tools, force_tool)
         last: Exception | None = None
         for attempt in range(self.retries + 1):
             try:
@@ -145,7 +156,9 @@ class OllamaLLM:
                 msgs.append(m)
         return msgs
 
-    def complete(self, system: str, history: list[dict], tools: list[dict], allow_tools: bool) -> LLMReply:
+    def complete(self, system: str, history: list[dict], tools: list[dict], allow_tools: bool,
+                 force_tool: str | None = None) -> LLMReply:
+        # Ollama's chat API cannot force a tool call, so force_tool is ignored here.
         body: dict[str, Any] = {"model": self.model, "stream": False, "messages": self.to_messages(system, history)}
         if tools and allow_tools:
             body["tools"] = [{"type": "function", "function": {"name": t["name"], "description": t["description"],
@@ -187,12 +200,12 @@ class FallbackLLM:
         self.primary, self.fallback = primary, fallback
         self.name = f"{primary.name}->{fallback.name}"
 
-    def complete(self, system, history, tools, allow_tools):
+    def complete(self, system, history, tools, allow_tools, force_tool=None):
         try:
-            return self.primary.complete(system, history, tools, allow_tools)
+            return self.primary.complete(system, history, tools, allow_tools, force_tool)
         except LLMError as e:
             log.error("Primary LLM failed, using fallback: %s", e)
-            return self.fallback.complete(system, history, tools, allow_tools)
+            return self.fallback.complete(system, history, tools, allow_tools, force_tool)
 
 
 class ScriptedLLM:
@@ -204,8 +217,9 @@ class ScriptedLLM:
         self.calls: list[dict] = []
         self.name = "scripted"
 
-    def complete(self, system, history, tools, allow_tools):
-        self.calls.append({"history": [dict(h) for h in history], "allow_tools": allow_tools})
+    def complete(self, system, history, tools, allow_tools, force_tool=None):
+        self.calls.append({"history": [dict(h) for h in history], "allow_tools": allow_tools,
+                           "force_tool": force_tool})
         if not self._replies:
             raise LLMError("ScriptedLLM ran out of replies")
         r = self._replies.pop(0)

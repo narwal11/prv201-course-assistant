@@ -31,8 +31,18 @@ _CODE_RE = re.compile(
     re.I | re.M)
 
 
+# An explicit request to run or execute something. In the M3 evaluation the model
+# answered 2 of 4 such questions by reading the output off the slide instead of
+# running the code, so for these questions the first model call must use run_python.
+_RUN_RE = re.compile(r"\b(run|execute)\b", re.I)
+
+
 def looks_like_code(question: str) -> bool:
     return bool(_CODE_RE.search(question))
+
+
+def asks_to_run(question: str) -> bool:
+    return bool(_RUN_RE.search(question))
 
 
 def _norm(q: str) -> str:
@@ -98,11 +108,13 @@ class Orchestrator:
         tools = [RUN_PYTHON_TOOL]
         used = failed = 0
         final: str | None = None
+        must_run = asks_to_run(question)
 
         try:
             for _ in range(self.max_tool_calls + 1):
-                reply = self.llm.complete(prompts.SYSTEM_PROMPT, history, tools,
-                                          allow_tools=used < self.max_tool_calls)
+                allow = used < self.max_tool_calls
+                reply = self.llm.complete(prompts.SYSTEM_PROMPT, history, tools, allow_tools=allow,
+                                          force_tool="run_python" if (must_run and used == 0 and allow) else None)
                 res.llm_calls += 1
                 res.input_tokens += reply.input_tokens
                 res.output_tokens += reply.output_tokens

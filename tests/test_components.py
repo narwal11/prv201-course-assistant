@@ -123,3 +123,9 @@ def test_api_contract():
     c = TestClient(api.app)
     assert c.post("/ask", json={"question": ""}).status_code == 422
     assert c.post("/ask", json={"question": "anything"}).json()["declined"] is True
+
+
+def test_anthropic_tool_choice():
+    assert AnthropicLLM.tool_choice(False, "run_python") == {"type": "none"}
+    assert AnthropicLLM.tool_choice(True, "run_python") == {"type": "tool", "name": "run_python"}
+    assert AnthropicLLM.tool_choice(True, None) == {"type": "auto"}

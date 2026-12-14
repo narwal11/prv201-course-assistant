@@ -1,0 +1,27 @@
+{
+  "n_items": 4,
+  "config": {
+    "model": "claude-haiku-5-5",
+    "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "top_k": 5,
+    "sim_cutoff": 0.3,
+    "chunk_words": 180,
+    "chunks_in_store": 330
+  },
+  "recall_at_5": "4/4 (100%)",
+  "out_of_scope_declined": "n/a",
+  "answerable_falsely_declined": "n/a",
+  "code_questions_tool_called": "4/4 (100%)",
+  "code_questions_tool_ran_ok": "4/4 (100%)",
+  "uncited_answers": "0/4 (0%)",
+  "invalid_citations": 0,
+  "median_latency_ms_no_code": null,
+  "median_latency_ms_with_code": 2889.0,
+  "tokens_total": {
+    "in": 14914,
+    "out": 1113
+  },
+  "top_sim_answerable": {},
+  "top_sim_out_of_scope": {},
+  "recall_misses": []
+}

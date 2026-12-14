@@ -1,0 +1,52 @@
+﻿item,question,answer,cited_sources,cited_text,gold_source,code_run,correct (Y/N),citation_supports (Y/N/NA),code_explained_correctly (Y/N/NA),comment
+Q01,"Run the numpy example a = np.arange(15).reshape(3, 5) from the Python slides and report a.shape, a.ndim and a.size.","Running the example `a = np.arange(15).reshape(3, 5)` gives:
+
+- **a.shape = (3, 5)**: the array has 3 rows and 5 columns [Lecture 1, p. 30]
+- **a.ndim = 2**: it is two-dimensional [Lecture 1, p. 30]
+- **a.size = 15**: it holds 15 elements in total [Lecture 1, p. 30]
+
+These match the values shown on the course slide [Lecture 1, p. 30]. The slide also shows the array contents, a 3×5 grid from 0 to 14 [Lecture 1, p. 30].","Lecture 1, p. 30 (L1_2_Python.pdf)","Numpy and arrays 30 >>> import numpy as np >>> a = np.arange(15).reshape(3, 5) >>> a array([[ 0, 1, 2, 3, 4], [ 5, 6, 7, 8, 9], [10, 11, 12, 13, 14]]) >>> a.shape (3, 5) >>> a.ndim 2 >>> a.dtype.name 'int64' >>> a.itemsize 8 >>> a.size 15 >>> type(a) <class 'numpy.ndarray'> >>> b = np.array([6, 7, 8]) >>> b array([6, 7, 8]) >>> type(b) <class 'numpy.ndarray'>",L1_2_Python.pdf#p30,"import numpy as np
+a = np.arange(15).reshape(3, 5)
+print(a.shape)
+print(a.ndim)
+print(a.size)
+=> (3, 5)
+2
+15
+",,,,
+Q02,Run the if/elif/else birthday example from the Python slides with today = 'June 21'. What does it print?,"With `today = 'June 21'`, the program prints **""Happy Birthday, Lauren""**.
+
+The first condition (`today == 'October 30'`) is False, so Python skips its indented block. The `elif today == 'June 21'` condition is True, so its block runs [Lecture 1, p. 8]. The `else` branch only runs when none of the earlier conditions match, so ""Good morning"" is not printed [Lecture 1, p. 8].","Lecture 1, p. 8 (L1_2_Python.pdf)","Certain parts of your code can be made to depend on certain conditions The indented part of the code is executed only if the condition is True if today == ‘October 30’: print (‘Happy Birthday, John’) elif today == ‘June 21’: print (‘Happy Birthday, Lauren’) else: print (‘Good morning’) The ‘else’ provides a default response if none of the other conditions match Conditionals - Selection 8 x = 5 X < 10 ? print 'Smaller' X > 20 ? print 'Bigger' print 'Finish' Yes Yes",L1_2_Python.pdf#p8,"today = 'June 21'
+if today == 'October 30':
+    print('Happy Birthday, John')
+elif today == 'June 21':
+    print('Happy Birthday, Lauren')
+else:
+    print('Good morning')
+=> Happy Birthday, Lauren
+",,,,
+Q03,Run the populations dictionary example from the Python slides and show what populations['Japan'] and populations.keys() print.,"Running the example gives:
+
+- `populations[""Japan""]` prints `127`. This matches the lookup-by-key behaviour in [Lecture 1, p. 14].
+- `populations.keys()` prints `dict_keys(['USA', 'Italy', 'Japan'])`. [Lecture 1, p. 14] shows the slide output as a plain list, `['Japan', 'Italy', 'USA']`.
+
+The two outputs differ in two ways. First, the `dict_keys(...)` wrapper is how current Python displays the result of `keys()`. The slide shows just the list. Second, the key order is different. [Lecture 1, p. 14] says the keys and values ""are not in the same order that we created them."" In my run the keys appear in the order they were created, which is how Python 3.7+ dictionaries behave. The course excerpts don't explain this ordering difference, so I can't say more about why the slide shows a different order.","Lecture 1, p. 14 (L1_2_Python.pdf)","You can use the key to look up the value The keys() and values() methods of a dictionary list each Notice that the values are not in the same order that we created them Dictionaries 14 populations = {“USA”:318, “Italy”:59, “Japan”:127} print (populations[“Japan”]) 127 print (populations.keys()) [‘Japan’, ‘Italy’, ‘USA’] print (populations.values()) [127, 59, 318]",L1_2_Python.pdf#p14,"populations = {""USA"":318, ""Italy"":59, ""Japan"":127}
+print(populations[""Japan""])
+print(populations.keys())
+=> 127
+dict_keys(['USA', 'Italy', 'Japan'])
+",,,,
+Q04,Run the sequential-steps example from the Python slides where x = 2 and then x = x + 2. What gets printed?,"Running the sequential-steps example prints:
+
+```
+2
+4
+```
+
+The program runs top-to-bottom, so `x` is printed as 2, then updated to `x + 2` (which is 4) and printed again [Lecture 1, p. 7]. The slide's stated output is the same: ""2 4"" [Lecture 1, p. 7].","Lecture 1, p. 7 (L1_2_Python.pdf)","Sequential Steps 7 Program: x = 2 print (x) x = x + 2 print (x) Output: 2 4 x = 2 print x x = x + 2 print x When a program is running, it flows from one step to the next: top->down, left- >right. We as programmers set up “paths” for the program to follow",L1_2_Python.pdf#p7,"x = 2
+print(x)
+x = x + 2
+print(x)
+=> 2
+4
+",,,,

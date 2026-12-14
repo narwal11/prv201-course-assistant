@@ -1,0 +1,4 @@
+{"id": "C01", "category": "code", "question": "Run the sequential-steps example from the Python slides where x = 2 and then x = x + 2. What gets printed?", "gold": ["L1_2_Python.pdf#p7"]}
+{"id": "C02", "category": "code", "question": "Run the if/elif/else birthday example from the Python slides with today = 'June 21'. What does it print?", "gold": ["L1_2_Python.pdf#p8"]}
+{"id": "C03", "category": "code", "question": "Run the populations dictionary example from the Python slides and show what populations['Japan'] and populations.keys() print.", "gold": ["L1_2_Python.pdf#p14"]}
+{"id": "C04", "category": "code", "question": "Run the numpy example a = np.arange(15).reshape(3, 5) from the Python slides and report a.shape, a.ndim and a.size.", "gold": ["L1_2_Python.pdf#p30"]}
